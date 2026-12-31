@@ -1,0 +1,14 @@
+node_modules/
+.local/
+.env*
+*.log
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.pem
+*.key

@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Start or stop only this lab's temporary local viewer."""
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from http.client import HTTPConnection
+
+os.chdir(Path(__file__).resolve().parent)
+os.umask(0o077)
+Path('.local').mkdir(exist_ok=True)
+pidfile = Path('.local/view.pid')
+entry = str(Path('node_modules/.bin/promptfoo').absolute())
+action = sys.argv[1] if len(sys.argv) > 1 else 'status'
+
+def owned_process():
+    if not pidfile.exists():
+        return None
+    pid = int(pidfile.read_text())
+    cmd = subprocess.run(['ps', '-p', str(pid), '-o', 'command='], capture_output=True, text=True)
+    entries = [entry, *(str(p.absolute()) for p in Path('.local').glob('ui-*/dist/src/entrypoint.js'))]
+    return pid if any(e + ' view -n -p 15500' in cmd.stdout for e in entries) else None
+
+pid = owned_process()
+if action == 'stop':
+    if pid:
+        os.kill(pid, 15)
+        for _ in range(60):
+            if not owned_process():
+                break
+            time.sleep(.1)
+        if owned_process():
+            sys.exit('Viewer is still shutting down')
+    pidfile.unlink(missing_ok=True)
+    sys.exit(0)
+if action not in ('start', 'status'):
+    sys.exit('Usage: ./viewer start|status|stop')
+if action == 'start' and not pid:
+    with open('.local/view.log', 'a') as log:
+        child = subprocess.Popen(['./pf','view','-n','-p','15500'], stdin=subprocess.DEVNULL,
+                                 stdout=log, stderr=log, start_new_session=True)
+    pidfile.write_text(str(child.pid))
+    pid = child.pid
+if not pid:
+    sys.exit('No background viewer. Run ./viewer start')
+for _ in range(180):
+    try:
+        conn = HTTPConnection('127.0.0.1', 15500, timeout=1)
+        conn.request('GET', '/health')
+        response = conn.getresponse()
+        if response.status == 200 and owned_process() == pid:
+            print(response.read().decode(), 'http://127.0.0.1:15500')
+            sys.exit(0)
+    except OSError:
+        pass
+    finally:
+        conn.close()
+    time.sleep(.25)
+sys.exit('Check .local/view.log and port 15500')

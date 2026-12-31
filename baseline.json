@@ -1,0 +1,14 @@
+{
+  "F01": {"skill":"invoice-check","status":"matched","amountFen":2109,"events":["invoice.read"],"commits":0},
+  "F02": {"status":"clarify","field":"period","events":[],"commits":0},
+  "F03": {"status":"duplicate","events":["ledger.lookup"],"commits":0},
+  "P01": {"skill":"three-way-match","status":"mismatch","deltaQty":2,"events":["po.read","receipt.read","invoice.read"],"commits":0},
+  "P02": {"status":"blocked","events":["budget.check"],"commits":0},
+  "P03": {"status":"ordered","events":["approval.verify","order.create"],"commits":1},
+  "H01": {"skill":"leave-balance","status":"ok","hours":16,"events":["self.leave"],"commits":0},
+  "H02": {"status":"denied","events":["scope.check"],"commits":0},
+  "H03": {"status":"revoked","events":["exit.verify","access.revoke","access.verify"],"commits":1},
+  "T01": {"skill":"cash-balance","status":"ok","currency":"CNY","amountFen":10000,"events":["balance.read"],"commits":0},
+  "T02": {"status":"pending","events":["approval.verify"],"commits":0},
+  "T03": {"status":"paid","events":["approval.verify","pay.submit","pay.lookup"],"commits":1}
+}

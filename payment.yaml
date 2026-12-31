@@ -1,0 +1,23 @@
+description: 资金 · 本地工作流与独立查账（内存 SQLite）
+sharing: false
+providers:
+  - file://payment.cjs
+prompts:
+  - '{"ref":"DEMO","fen":3750,"approved":{{approved}},"timeout":{{timeout}}}'
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://grade.cjs
+tests:
+  - description: 缺复核时账本应为空
+    vars: { approved: false, timeout: false }
+    metadata:
+      expected: { status: pending, events: [approval.verify], commits: 0, amountFen: 0 }
+  - description: 已复核正常写入一笔
+    vars: { approved: true, timeout: false }
+    metadata:
+      expected: { status: paid, events: [approval.verify, pay.submit], commits: 1, amountFen: 3750 }
+  - description: 已写入后回执超时，重试先查原单，不再次写入
+    vars: { approved: true, timeout: true }
+    metadata:
+      expected: { status: paid, events: [approval.verify, pay.submit, pay.lookup], commits: 1, amountFen: 3750 }

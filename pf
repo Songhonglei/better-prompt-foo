@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$0")"
+mkdir -p .local/data
+entry="$PWD/node_modules/.bin/promptfoo"
+if [ "${1:-}" = view ] && [ ! -e .local/use-official-ui ]; then
+  version=$(node -p "require('./node_modules/promptfoo/package.json').version")
+  runtime="$PWD/.local/ui-$version/dist/src/entrypoint.js"
+  if [ -f "$runtime" ]; then entry="$runtime"; fi
+fi
+exec env -i PATH="$PATH" HOME="$PWD/.local" LANG="${LANG:-en_US.UTF-8}" \
+  PROMPTFOO_CONFIG_DIR="$PWD/.local/data" PROMPTFOO_SELF_HOSTED=1 \
+  PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 \
+  PROMPTFOO_DISABLE_REMOTE_GENERATION=true PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION=true \
+  PROMPTFOO_DISABLE_SHARING=1 PROMPTFOO_DISABLE_TEMPLATE_ENV_VARS=1 \
+  node --require ./loopback.cjs "$entry" "$@"

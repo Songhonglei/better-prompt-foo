@@ -1,0 +1,19 @@
+{
+  "name": "promptfoo-enterprise-lab",
+  "private": true,
+  "scripts": {
+    "check": "./pf validate -c promptfooconfig.yaml",
+    "eval": "./pf eval -c promptfooconfig.yaml --no-cache --safe-mode --filter-providers baseline -o .local/latest.json",
+    "view": "./pf view -p 15500 -n",
+    "compare": "./pf eval -c promptfooconfig.yaml --no-cache --safe-mode -o .local/compare.json",
+    "payment": "./pf eval -c payment.yaml --safe-mode --no-cache -o .local/payment.json",
+    "ui:prepare": "sh i18n/prepare.sh",
+    "ui:check": "node i18n/catalog.mjs && node --test i18n/review.test.mjs",
+    "ui:build": "node i18n/catalog.mjs --apply && (cd .local/ui-work && PROMPTFOO_DISABLE_TELEMETRY=1 npm run build --workspace src/app) && node i18n/stage.mjs",
+    "ui:test": "python3 i18n/smoke.py",
+    "ui:lint": ".local/ui-work/node_modules/.bin/biome check --config-path=.local/source/biome.jsonc i18n/*.mjs i18n/*.tsx i18n/*.ts"
+  },
+  "dependencies": {
+    "promptfoo": "0.128.0"
+  }
+}
