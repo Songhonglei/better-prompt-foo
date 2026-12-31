@@ -10,8 +10,8 @@
     "ui:prepare": "sh i18n/prepare.sh",
     "ui:check": "node i18n/catalog.mjs && node --test i18n/review.test.mjs",
     "ui:build": "node i18n/catalog.mjs --apply && (cd .local/ui-work && PROMPTFOO_DISABLE_TELEMETRY=1 npm run build --workspace src/app) && node i18n/stage.mjs",
-    "ui:test": "python3 i18n/smoke.py",
-    "ui:lint": ".local/ui-work/node_modules/.bin/biome check --config-path=.local/source/biome.jsonc i18n/*.mjs i18n/*.tsx i18n/*.ts"
+    "ui:test": "python3 i18n/smoke.py && python3 ui/workspace_test.py",
+    "ui:lint": ".local/ui-work/node_modules/.bin/biome check --config-path=.local/source/biome.jsonc i18n/*.mjs i18n/*.tsx i18n/*.ts ui/*.tsx ui/*.mjs"
   },
   "dependencies": {
     "promptfoo": "0.128.0"
